@@ -51,4 +51,4 @@ Without `PUBLIC_KEYSTATIC_GITHUB_REPO` set, Keystatic runs in local mode.
 1. **Draft:** in `/keystatic`, use the branch menu to create a branch (named `content/<name>`) and edit there. Saves are commits to that branch and don't trigger a deploy.
 2. **Publish:** from the branch menu choose **Create pull request**, then merge it on GitHub. The merge triggers one Netlify deploy.
 
-`main` has a GitHub branch rule that requires pull requests. If an editor tries to save on `main`, Keystatic asks them to create a branch first.
+`main` has a GitHub branch rule that requires pull requests for everyone, admins included (no approvals needed). If anyone tries to save on `main`, Keystatic asks them to create a branch first. Code changes go through pull requests too.
