@@ -13,6 +13,10 @@ export default config({
 
   ui: {
     brand: { name: 'KW Solar' },
+    navigation: {
+      Content: ['pages', 'blog', 'projects', 'team'],
+      Settings: ['settings'],
+    },
   },
 
   singletons: {
@@ -50,6 +54,82 @@ export default config({
           defaultValue: 10,
         }),
         content: fields.markdoc({ label: 'Content' }),
+      },
+    }),
+
+    blog: collection({
+      label: 'Blog',
+      path: 'src/content/blog/*',
+      slugField: 'title',
+      format: { contentField: 'content' },
+      entryLayout: 'content',
+      columns: ['title', 'publishedDate'],
+      schema: {
+        title: fields.slug({ name: { label: 'Title' } }),
+        publishedDate: fields.date({
+          label: 'Published date',
+          defaultValue: { kind: 'today' },
+          validation: { isRequired: true },
+        }),
+        author: fields.relationship({ label: 'Author', collection: 'team' }),
+        excerpt: fields.text({ label: 'Excerpt', multiline: true }),
+        coverImage: fields.image({
+          label: 'Cover image',
+          directory: 'public/images/blog',
+          publicPath: '/images/blog/',
+        }),
+        content: fields.markdoc({
+          label: 'Content',
+          options: { image: { directory: 'public/images/blog', publicPath: '/images/blog/' } },
+        }),
+      },
+    }),
+
+    projects: collection({
+      label: 'Projects',
+      path: 'src/content/projects/*',
+      slugField: 'title',
+      format: { contentField: 'content' },
+      entryLayout: 'content',
+      columns: ['title', 'location', 'completedDate'],
+      schema: {
+        title: fields.slug({ name: { label: 'Title' } }),
+        location: fields.text({ label: 'Location' }),
+        systemSizeKw: fields.number({ label: 'System size (kW)', step: 0.1 }),
+        completedDate: fields.date({ label: 'Completed date' }),
+        summary: fields.text({ label: 'Summary', multiline: true }),
+        coverImage: fields.image({
+          label: 'Cover image',
+          directory: 'public/images/projects',
+          publicPath: '/images/projects/',
+        }),
+        content: fields.markdoc({
+          label: 'Content',
+          options: { image: { directory: 'public/images/projects', publicPath: '/images/projects/' } },
+        }),
+      },
+    }),
+
+    team: collection({
+      label: 'Team',
+      path: 'src/content/team/*',
+      slugField: 'name',
+      format: { data: 'yaml' },
+      columns: ['name', 'role', 'order'],
+      schema: {
+        name: fields.slug({ name: { label: 'Name' } }),
+        role: fields.text({ label: 'Role' }),
+        photo: fields.image({
+          label: 'Photo',
+          directory: 'public/images/team',
+          publicPath: '/images/team/',
+        }),
+        bio: fields.text({ label: 'Bio', multiline: true }),
+        order: fields.integer({
+          label: 'Display order',
+          description: 'Lower numbers appear first.',
+          defaultValue: 10,
+        }),
       },
     }),
   },

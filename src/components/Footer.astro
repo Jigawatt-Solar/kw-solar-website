@@ -1,8 +1,8 @@
 ---
 import settings from '../content/settings.json';
-import { getNavPages, pageHref } from '../lib/pages';
+import { getNavLinks } from '../lib/pages';
 
-const navPages = await getNavPages();
+const links = await getNavLinks();
 ---
 
 <footer class="w-full border-t border-gray-200 bg-white px-4 py-12">
@@ -15,10 +15,10 @@ const navPages = await getNavPages();
         <h2 class="mb-4 text-lg font-semibold text-gray-900">Links</h2>
         <ul class="space-y-2">
           {
-            navPages.map((page) => (
+            links.map((link) => (
               <li>
-                <a href={pageHref(page)} class="text-gray-600 transition-colors hover:text-gray-900">
-                  {page.data.title}
+                <a href={link.href} class="text-gray-600 transition-colors hover:text-gray-900">
+                  {link.label}
                 </a>
               </li>
             ))
