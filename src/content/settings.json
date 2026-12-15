@@ -1,3 +1,11 @@
 {
-  "siteTitle": "KW Solar"
+  "siteTitle": "KW Solar",
+  "navigation": [
+    { "link": { "discriminant": "page", "value": "home" }, "label": "" },
+    { "link": { "discriminant": "page", "value": "about" }, "label": "" },
+    { "link": { "discriminant": "page", "value": "contact" }, "label": "" },
+    { "link": { "discriminant": "section", "value": "projects" }, "label": "" },
+    { "link": { "discriminant": "section", "value": "blog" }, "label": "" },
+    { "link": { "discriminant": "section", "value": "team" }, "label": "" }
+  ]
 }

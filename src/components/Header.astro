@@ -1,6 +1,5 @@
 ---
-import settings from '../content/settings.json';
-import { getNavLinks, isCurrent } from '../lib/pages';
+import { getNavLinks, isCurrent, settings } from '../lib/pages';
 
 const links = (await getNavLinks()).map((link) => ({
   ...link,

@@ -1,6 +1,6 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 
-import { DEPARTMENTS, PROJECT_TYPES } from './src/lib/options';
+import { DEPARTMENTS, PROJECT_TYPES, SECTIONS } from './src/lib/options';
 
 // Local mode (default): edits are written straight to files on disk. Use while running `npm run dev`.
 // GitHub mode: set PUBLIC_KEYSTATIC_GITHUB_REPO="owner/repo" (e.g. in Netlify env vars).
@@ -28,6 +28,53 @@ export default config({
       format: { data: 'json' },
       schema: {
         siteTitle: fields.text({ label: 'Site title', validation: { isRequired: true } }),
+        navigation: fields.array(
+          fields.object({
+            link: fields.conditional(
+              fields.select({
+                label: 'Link to',
+                options: [
+                  { label: 'A page', value: 'page' },
+                  { label: 'A section (Blog, Projects, Team)', value: 'section' },
+                  { label: 'A custom URL', value: 'url' },
+                ],
+                defaultValue: 'page',
+              }),
+              {
+                page: fields.relationship({
+                  label: 'Page',
+                  collection: 'pages',
+                  validation: { isRequired: true },
+                }),
+                section: fields.select({ label: 'Section', options: SECTIONS, defaultValue: 'blog' }),
+                url: fields.text({
+                  label: 'URL',
+                  description: 'A path on this site (e.g. /contact/) or a full address (https://…).',
+                  validation: { isRequired: true },
+                }),
+              },
+            ),
+            label: fields.text({
+              label: 'Menu label',
+              description: 'Optional. Leave blank to use the page title or section name.',
+            }),
+          }),
+          {
+            label: 'Main menu',
+            description:
+              'Links in the header and footer, in this order. Drag to reorder. If empty, every page is listed automatically.',
+            itemLabel: ({ fields: item }) => {
+              const link = item.link;
+              const target =
+                link.discriminant === 'page'
+                  ? (link.value.value ?? 'Page')
+                  : link.discriminant === 'section'
+                    ? (SECTIONS.find((s) => s.value === link.value.value)?.label ?? 'Section')
+                    : link.value.value || 'URL';
+              return item.label.value ? `${item.label.value} → ${target}` : target;
+            },
+          },
+        ),
       },
     }),
   },
@@ -39,7 +86,7 @@ export default config({
       slugField: 'title',
       format: { contentField: 'content' },
       entryLayout: 'content',
-      columns: ['title', 'navOrder'],
+      columns: ['title'],
       schema: {
         title: fields.slug({
           name: { label: 'Title' },
@@ -49,12 +96,6 @@ export default config({
           },
         }),
         description: fields.text({ label: 'Meta description', multiline: true }),
-        showInNav: fields.checkbox({ label: 'Show in navigation', defaultValue: true }),
-        navOrder: fields.integer({
-          label: 'Navigation order',
-          description: 'Lower numbers appear first.',
-          defaultValue: 10,
-        }),
         content: fields.markdoc({ label: 'Content' }),
       },
     }),
