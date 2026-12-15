@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import BlogFilters from '../../../components/BlogFilters.astro';
+import PostGrid from '../../../components/PostGrid.astro';
+import { categoryHref } from '../../../lib/blog';
+
+export const getStaticPaths = (async () => {
+  const [categories, posts] = await Promise.all([getCollection('categories'), getCollection('blog')]);
+  return categories.map((category) => ({
+    params: { slug: category.id },
+    props: {
+      category,
+      posts: posts.filter((post) => post.data.categories.some((c) => c.id === category.id)),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { category, posts } = Astro.props;
+---
+
+<Layout title={category.data.name} description={category.data.description} width="wide">
+  <h1 class="mb-2 text-4xl font-bold text-gray-900">{category.data.name}</h1>
+  {category.data.description && <p class="mb-8 text-lg text-gray-600">{category.data.description}</p>}
+  <BlogFilters current={categoryHref(category.id)} />
+  <PostGrid posts={posts} />
+</Layout>

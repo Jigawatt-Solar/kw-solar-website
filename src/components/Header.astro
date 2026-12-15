@@ -1,13 +1,10 @@
 ---
 import settings from '../content/settings.json';
-import { getNavPages, pageHref } from '../lib/pages';
+import { getNavLinks, isCurrent } from '../lib/pages';
 
-const navPages = await getNavPages();
-const current = Astro.url.pathname;
-const links = navPages.map((page) => ({
-  href: pageHref(page),
-  label: page.data.title,
-  current: current === pageHref(page) ? ('page' as const) : undefined,
+const links = (await getNavLinks()).map((link) => ({
+  ...link,
+  current: isCurrent(link.href, Astro.url.pathname) ? ('page' as const) : undefined,
 }));
 ---
 

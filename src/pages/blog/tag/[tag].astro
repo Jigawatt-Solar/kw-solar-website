@@ -1,0 +1,28 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection } from 'astro:content';
+import Layout from '../../../layouts/Layout.astro';
+import BlogFilters from '../../../components/BlogFilters.astro';
+import PostGrid from '../../../components/PostGrid.astro';
+import { getTags } from '../../../lib/blog';
+import { slugify } from '../../../lib/options';
+
+export const getStaticPaths = (async () => {
+  const [tags, posts] = await Promise.all([getTags(), getCollection('blog')]);
+  return tags.map((tag) => ({
+    params: { tag: tag.slug },
+    props: {
+      tag,
+      posts: posts.filter((post) => post.data.tags.some((t) => slugify(t) === tag.slug)),
+    },
+  }));
+}) satisfies GetStaticPaths;
+
+const { tag, posts } = Astro.props;
+---
+
+<Layout title={`Posts tagged “${tag.label}”`} width="wide">
+  <h1 class="mb-8 text-4xl font-bold text-gray-900">#{tag.label}</h1>
+  <BlogFilters current={`/blog/tag/${tag.slug}/`} />
+  <PostGrid posts={posts} />
+</Layout>

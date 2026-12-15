@@ -7,9 +7,11 @@ import Footer from '../components/Footer.astro';
 interface Props {
   title: string;
   description?: string;
+  /** 'article' (default) styles content as readable prose; 'wide' leaves layout to the page. */
+  width?: 'article' | 'wide';
 }
 
-const { title, description } = Astro.props;
+const { title, description, width = 'article' } = Astro.props;
 ---
 
 <!doctype html>
@@ -30,9 +32,17 @@ const { title, description } = Astro.props;
     </a>
     <Header />
     <main id="main-content" class="flex-1">
-      <article class="prose prose-lg mx-auto max-w-4xl px-4 py-20">
-        <slot />
-      </article>
+      {
+        width === 'wide' ? (
+          <div class="mx-auto max-w-6xl px-4 py-20">
+            <slot />
+          </div>
+        ) : (
+          <article class="prose prose-lg mx-auto max-w-4xl px-4 py-20">
+            <slot />
+          </article>
+        )
+      }
     </main>
     <Footer />
   </body>

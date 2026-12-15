@@ -1,0 +1,23 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { projectMeta } from '../../lib/projects';
+
+export const getStaticPaths = (async () => {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+}) satisfies GetStaticPaths;
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const meta = projectMeta(project);
+---
+
+<Layout title={project.data.title} description={project.data.summary}>
+  <p><a href="/projects/">&larr; All projects</a></p>
+  <h1>{project.data.title}</h1>
+  {meta && <p class="text-gray-500">{meta}</p>}
+  {project.data.coverImage && <img src={project.data.coverImage} alt="" />}
+  <Content />
+</Layout>

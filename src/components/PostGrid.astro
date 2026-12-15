@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Card from './Card.astro';
+import { formatDate } from '../lib/pages';
+
+interface Props {
+  posts: CollectionEntry<'blog'>[];
+}
+
+const posts = [...Astro.props.posts].sort(
+  (a, b) => b.data.publishedDate.valueOf() - a.data.publishedDate.valueOf(),
+);
+---
+
+{
+  posts.length === 0 ? (
+    <p class="text-gray-600">No posts yet.</p>
+  ) : (
+    <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      {posts.map((post) => (
+        <Card
+          href={`/blog/${post.id}/`}
+          title={post.data.title}
+          image={post.data.coverImage}
+          meta={formatDate(post.data.publishedDate)}
+          text={post.data.excerpt}
+        />
+      ))}
+    </div>
+  )
+}
