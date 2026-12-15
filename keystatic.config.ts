@@ -1,5 +1,7 @@
 import { config, fields, collection, singleton } from '@keystatic/core';
 
+import { DEPARTMENTS, PROJECT_TYPES } from './src/lib/options';
+
 // Local mode (default): edits are written straight to files on disk. Use while running `npm run dev`.
 // GitHub mode: set PUBLIC_KEYSTATIC_GITHUB_REPO="owner/repo" (e.g. in Netlify env vars).
 // Editors work on draft branches (content/*); merging a branch's pull request into main
@@ -14,7 +16,7 @@ export default config({
   ui: {
     brand: { name: 'KW Solar' },
     navigation: {
-      Content: ['pages', 'blog', 'projects', 'team'],
+      Content: ['pages', 'blog', 'categories', 'projects', 'team'],
       Settings: ['settings'],
     },
   },
@@ -72,6 +74,12 @@ export default config({
           validation: { isRequired: true },
         }),
         author: fields.relationship({ label: 'Author', collection: 'team' }),
+        categories: fields.multiRelationship({ label: 'Categories', collection: 'categories' }),
+        tags: fields.array(fields.text({ label: 'Tag' }), {
+          label: 'Tags',
+          description: 'Free-form keywords, e.g. "batteries". Each tag gets its own page.',
+          itemLabel: (props) => props.value,
+        }),
         excerpt: fields.text({ label: 'Excerpt', multiline: true }),
         coverImage: fields.image({
           label: 'Cover image',
@@ -85,15 +93,27 @@ export default config({
       },
     }),
 
+    categories: collection({
+      label: 'Blog categories',
+      path: 'src/content/categories/*',
+      slugField: 'name',
+      format: { data: 'yaml' },
+      schema: {
+        name: fields.slug({ name: { label: 'Name' } }),
+        description: fields.text({ label: 'Description', multiline: true }),
+      },
+    }),
+
     projects: collection({
       label: 'Projects',
       path: 'src/content/projects/*',
       slugField: 'title',
       format: { contentField: 'content' },
       entryLayout: 'content',
-      columns: ['title', 'location', 'completedDate'],
+      columns: ['title', 'type', 'location', 'completedDate'],
       schema: {
         title: fields.slug({ name: { label: 'Title' } }),
+        type: fields.select({ label: 'Project type', options: PROJECT_TYPES, defaultValue: 'residential' }),
         location: fields.text({ label: 'Location' }),
         systemSizeKw: fields.number({ label: 'System size (kW)', step: 0.1 }),
         completedDate: fields.date({ label: 'Completed date' }),
@@ -115,10 +135,11 @@ export default config({
       path: 'src/content/team/*',
       slugField: 'name',
       format: { data: 'yaml' },
-      columns: ['name', 'role', 'order'],
+      columns: ['name', 'role', 'department', 'order'],
       schema: {
         name: fields.slug({ name: { label: 'Name' } }),
         role: fields.text({ label: 'Role' }),
+        department: fields.select({ label: 'Department', options: DEPARTMENTS, defaultValue: 'other' }),
         photo: fields.image({
           label: 'Photo',
           directory: 'public/images/team',
@@ -127,7 +148,7 @@ export default config({
         bio: fields.text({ label: 'Bio', multiline: true }),
         order: fields.integer({
           label: 'Display order',
-          description: 'Lower numbers appear first.',
+          description: 'Lower numbers appear first within their department.',
           defaultValue: 10,
         }),
       },

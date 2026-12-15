@@ -1,0 +1,57 @@
+---
+import { getCollection } from 'astro:content';
+import { categoryHref, getTags } from '../lib/blog';
+
+// Category and tag links shown above blog listings. `current` is the active href.
+interface Props {
+  current?: string;
+}
+
+const { current = '/blog/' } = Astro.props;
+const categories = (await getCollection('categories')).sort((a, b) =>
+  a.data.name.localeCompare(b.data.name),
+);
+const tags = await getTags();
+
+const pill =
+  'inline-block rounded-full border border-gray-300 px-3 py-1 text-sm text-gray-700 hover:border-gray-900 hover:text-gray-900 aria-[current=page]:border-gray-900 aria-[current=page]:bg-gray-900 aria-[current=page]:text-white';
+const aria = (href: string) => (href === current ? ('page' as const) : undefined);
+---
+
+{
+  (categories.length > 0 || tags.length > 0) && (
+    <nav aria-label="Blog categories and tags" class="mb-12 space-y-4">
+      {categories.length > 0 && (
+        <ul class="flex flex-wrap gap-2">
+          <li>
+            <a href="/blog/" class={pill} aria-current={aria('/blog/')}>
+              All posts
+            </a>
+          </li>
+          {categories.map((category) => (
+            <li>
+              <a href={categoryHref(category.id)} class={pill} aria-current={aria(categoryHref(category.id))}>
+                {category.data.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      {tags.length > 0 && (
+        <ul class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {tags.map((tag) => (
+            <li>
+              <a
+                href={`/blog/tag/${tag.slug}/`}
+                aria-current={aria(`/blog/tag/${tag.slug}/`)}
+                class="text-gray-500 hover:text-gray-900 aria-[current=page]:font-semibold aria-[current=page]:text-gray-900"
+              >
+                #{tag.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </nav>
+  )
+}

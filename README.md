@@ -52,3 +52,13 @@ Without `PUBLIC_KEYSTATIC_GITHUB_REPO` set, Keystatic runs in local mode.
 2. **Publish:** from the branch menu choose **Create pull request**, then merge it on GitHub. The merge triggers one Netlify deploy.
 
 `main` has a GitHub branch rule that requires pull requests for everyone, admins included (no approvals needed). If anyone tries to save on `main`, Keystatic asks them to create a branch first. Code changes go through pull requests too.
+
+## Images
+
+Images uploaded in Keystatic are stored in the repo under `public/images/<collection>/`. Editors don't need to resize them. When a draft branch gets new images, the **Optimize images** GitHub Action (`.github/workflows/optimize-images.yml`) resizes them to at most 2000px on the longest edge, compresses them, and commits them back to the branch before publishing. Use **Squash and merge** when publishing so only the optimized versions end up in `main`'s history.
+
+## Blog categories, tags, and option lists
+
+- **Blog categories** are their own collection. Editors manage them in Keystatic, and each gets a page at `/blog/category/<slug>/`.
+- **Tags** are free-form text on each post. Each tag gets a page at `/blog/tag/<tag>/`, and tags that differ only in capitalization or spacing are merged.
+- **Project types** and **team departments** are fixed lists in `src/lib/options.ts`. Edit that file to change them. Changing a value also means updating entries that use it.
