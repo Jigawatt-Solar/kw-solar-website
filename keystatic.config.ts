@@ -1,6 +1,48 @@
+import { createElement } from 'react';
 import { config, fields, collection, singleton } from '@keystatic/core';
+import { mark } from '@keystatic/core/content-components';
+import { Icon } from '@keystar/ui/icon';
+import { linkIcon } from '@keystar/ui/icon/icons/linkIcon';
 
-import { DEPARTMENTS, PROJECT_TYPES } from './src/lib/options';
+import { DEPARTMENTS, PROJECT_TYPES, SECTIONS } from './src/lib/options';
+
+// "Internal link" toolbar button for rich-text fields: select text, then pick
+// existing content to link to. Saved as {% internalLink link={...} %}text{% /internalLink %}
+// and turned into a URL at build time by src/components/InternalLink.astro.
+const contentComponents = {
+  internalLink: mark({
+    label: 'Internal link',
+    icon: createElement(Icon, { src: linkIcon }),
+    tag: 'a',
+    style: { textDecoration: 'underline', color: '#2563eb' },
+    schema: {
+      link: fields.conditional(
+        fields.select({
+          label: 'Link to',
+          options: [
+            { label: 'A page', value: 'page' },
+            { label: 'A blog post', value: 'blog' },
+            { label: 'A project', value: 'project' },
+            { label: 'A blog category', value: 'category' },
+            { label: 'A section (Blog, Projects, Team)', value: 'section' },
+          ],
+          defaultValue: 'page',
+        }),
+        {
+          page: fields.relationship({ label: 'Page', collection: 'pages', validation: { isRequired: true } }),
+          blog: fields.relationship({ label: 'Blog post', collection: 'blog', validation: { isRequired: true } }),
+          project: fields.relationship({ label: 'Project', collection: 'projects', validation: { isRequired: true } }),
+          category: fields.relationship({
+            label: 'Blog category',
+            collection: 'categories',
+            validation: { isRequired: true },
+          }),
+          section: fields.select({ label: 'Section', options: SECTIONS, defaultValue: 'blog' }),
+        },
+      ),
+    },
+  }),
+};
 
 // Local mode (default): edits are written straight to files on disk. Use while running `npm run dev`.
 // GitHub mode: set PUBLIC_KEYSTATIC_GITHUB_REPO="owner/repo" (e.g. in Netlify env vars).
@@ -28,6 +70,53 @@ export default config({
       format: { data: 'json' },
       schema: {
         siteTitle: fields.text({ label: 'Site title', validation: { isRequired: true } }),
+        navigation: fields.array(
+          fields.object({
+            link: fields.conditional(
+              fields.select({
+                label: 'Link to',
+                options: [
+                  { label: 'A page', value: 'page' },
+                  { label: 'A section (Blog, Projects, Team)', value: 'section' },
+                  { label: 'A custom URL', value: 'url' },
+                ],
+                defaultValue: 'page',
+              }),
+              {
+                page: fields.relationship({
+                  label: 'Page',
+                  collection: 'pages',
+                  validation: { isRequired: true },
+                }),
+                section: fields.select({ label: 'Section', options: SECTIONS, defaultValue: 'blog' }),
+                url: fields.text({
+                  label: 'URL',
+                  description: 'A path on this site (e.g. /contact/) or a full address (https://…).',
+                  validation: { isRequired: true },
+                }),
+              },
+            ),
+            label: fields.text({
+              label: 'Menu label',
+              description: 'Optional. Leave blank to use the page title or section name.',
+            }),
+          }),
+          {
+            label: 'Main menu',
+            description:
+              'Links in the header and footer, in this order. Drag to reorder. If empty, every page is listed automatically.',
+            itemLabel: ({ fields: item }) => {
+              const link = item.link;
+              const target =
+                link.discriminant === 'page'
+                  ? (link.value.value ?? 'Page')
+                  : link.discriminant === 'section'
+                    ? (SECTIONS.find((s) => s.value === link.value.value)?.label ?? 'Section')
+                    : link.value.value || 'URL';
+              return item.label.value ? `${item.label.value} → ${target}` : target;
+            },
+          },
+        ),
       },
     }),
   },
@@ -39,7 +128,7 @@ export default config({
       slugField: 'title',
       format: { contentField: 'content' },
       entryLayout: 'content',
-      columns: ['title', 'navOrder'],
+      columns: ['title'],
       schema: {
         title: fields.slug({
           name: { label: 'Title' },
@@ -49,13 +138,7 @@ export default config({
           },
         }),
         description: fields.text({ label: 'Meta description', multiline: true }),
-        showInNav: fields.checkbox({ label: 'Show in navigation', defaultValue: true }),
-        navOrder: fields.integer({
-          label: 'Navigation order',
-          description: 'Lower numbers appear first.',
-          defaultValue: 10,
-        }),
-        content: fields.markdoc({ label: 'Content' }),
+        content: fields.markdoc({ label: 'Content', components: contentComponents }),
       },
     }),
 
@@ -88,6 +171,7 @@ export default config({
         }),
         content: fields.markdoc({
           label: 'Content',
+          components: contentComponents,
           options: { image: { directory: 'public/images/blog', publicPath: '/images/blog/' } },
         }),
       },
@@ -125,6 +209,7 @@ export default config({
         }),
         content: fields.markdoc({
           label: 'Content',
+          components: contentComponents,
           options: { image: { directory: 'public/images/projects', publicPath: '/images/projects/' } },
         }),
       },

@@ -1,38 +1,71 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
+import { z } from 'astro/zod';
+import rawSettings from '../content/settings.json';
+import { SECTIONS } from './options';
 
 export const HOME_SLUG = 'home';
 
 export interface NavLink {
   href: string;
   label: string;
-  order: number;
 }
 
-// Section index pages for the non-page collections. They're mixed into the nav
-// alongside pages and sorted by order. (Pages default to order 10.)
-const SECTION_LINKS: NavLink[] = [
-  { href: '/projects/', label: 'Projects', order: 30 },
-  { href: '/blog/', label: 'Blog', order: 40 },
-  { href: '/team/', label: 'Team', order: 50 },
-];
+// Mirrors the settings singleton in keystatic.config.ts.
+const settingsSchema = z.object({
+  siteTitle: z.string(),
+  navigation: z
+    .array(
+      z.object({
+        link: z.discriminatedUnion('discriminant', [
+          z.object({ discriminant: z.literal('page'), value: z.string().nullable() }),
+          z.object({ discriminant: z.literal('section'), value: z.enum(['blog', 'projects', 'team']) }),
+          z.object({ discriminant: z.literal('url'), value: z.string() }),
+        ]),
+        label: z.string().optional(),
+      }),
+    )
+    .default([]),
+});
+
+export const settings = settingsSchema.parse(rawSettings);
 
 export function pageHref(page: CollectionEntry<'pages'>) {
   return page.id === HOME_SLUG ? '/' : `/${page.id}/`;
 }
 
+/**
+ * The main menu from Site settings. Links to deleted pages are dropped.
+ * If the menu is empty, falls back to every page (home first, then by title).
+ */
 export async function getNavLinks(): Promise<NavLink[]> {
-  const pages = await getCollection('pages', (p) => p.data.showInNav);
-  const pageLinks = pages.map((page) => ({
-    href: pageHref(page),
-    label: page.data.title,
-    order: page.data.navOrder ?? 10,
-  }));
-  return [...pageLinks, ...SECTION_LINKS].sort(
-    (a, b) => a.order - b.order || a.label.localeCompare(b.label),
-  );
+  if (settings.navigation.length === 0) {
+    const pages = await getCollection('pages');
+    return pages
+      .sort((a, b) => Number(b.id === HOME_SLUG) - Number(a.id === HOME_SLUG) || a.data.title.localeCompare(b.data.title))
+      .map((page) => ({ href: pageHref(page), label: page.data.title }));
+  }
+
+  const links: NavLink[] = [];
+  for (const { link, label } of settings.navigation) {
+    if (link.discriminant === 'page') {
+      const page = link.value ? await getEntry('pages', link.value) : undefined;
+      if (!page) {
+        console.warn(`[menu] Skipping link to missing page "${link.value}"`);
+        continue;
+      }
+      links.push({ href: pageHref(page), label: label || page.data.title });
+    } else if (link.discriminant === 'section') {
+      const section = SECTIONS.find((s) => s.value === link.value)!;
+      links.push({ href: section.href, label: label || section.label });
+    } else if (link.value.trim()) {
+      links.push({ href: link.value.trim(), label: label || link.value.trim() });
+    }
+  }
+  return links;
 }
 
 export function isCurrent(href: string, pathname: string) {
+  if (!href.startsWith('/')) return false; // external link
   return href === '/' ? pathname === '/' : pathname.startsWith(href);
 }
 

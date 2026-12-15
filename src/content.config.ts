@@ -13,8 +13,6 @@ const pages = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string().optional(),
-    showInNav: z.boolean().default(true),
-    navOrder: z.number().nullable().default(10),
   }),
 });
 

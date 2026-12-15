@@ -3,6 +3,13 @@
 // so renaming a value means updating existing entries too.
 // List order is display order (e.g. team departments, project filter buttons).
 
+// Collection index pages that can be linked from the main menu.
+export const SECTIONS = [
+  { label: 'Blog', value: 'blog', href: '/blog/' },
+  { label: 'Projects', value: 'projects', href: '/projects/' },
+  { label: 'Team', value: 'team', href: '/team/' },
+] as const;
+
 export const PROJECT_TYPES = [
   { label: 'Residential', value: 'residential' },
   { label: 'Commercial', value: 'commercial' },

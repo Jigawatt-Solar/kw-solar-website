@@ -1,0 +1,20 @@
+---
+// Renders the {% internalLink %} Markdoc tag from Keystatic's "Internal link" button.
+// If the linked content was deleted, the text is shown without a link (and the build logs a warning)
+// rather than publishing a broken link.
+import { resolveLink, type LinkTarget } from '../lib/links';
+
+interface Props {
+  link: LinkTarget;
+}
+
+const { link } = Astro.props;
+const resolved = link ? await resolveLink(link) : null;
+if (!resolved) {
+  console.warn(
+    `[internal link] ${Astro.url.pathname}: target ${link?.discriminant} "${link?.value}" not found; rendering as plain text`,
+  );
+}
+---
+
+{resolved ? <a href={resolved.href}><slot /></a> : <slot />}
