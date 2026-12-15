@@ -1,6 +1,6 @@
 # KW Solar website
 
-Astro + Keystatic + Netlify. Content lives in the repo as files (no database). Editors create and edit pages at `/keystatic`. Each page gets a route and, if enabled, a navigation link.
+Astro + Keystatic + Netlify. Content lives in the repo as files (no database). Editors create and edit pages at `/keystatic`. Each page gets a route, and the main menu is managed in Site settings.
 
 ## Local development
 
@@ -23,10 +23,9 @@ In local mode Keystatic writes changes directly to `src/content/`, and you commi
 | --- | --- | --- |
 | Pages collection | `src/content/pages/<slug>.mdoc` | Route `/<slug>/` |
 | Page with slug `home` | `src/content/pages/home.mdoc` | Route `/` |
-| "Show in navigation" / "Navigation order" | page frontmatter | Header nav (sorted by order, then title) |
-| Site settings | `src/content/settings.json` | Site title |
+| Site settings | `src/content/settings.json` | Site title and main menu (header and footer) |
 
-Key files: `keystatic.config.ts` (admin schema), `src/content.config.ts` (Astro schema, keep in sync), `src/pages/[...slug].astro` (routes), `src/layouts/Layout.astro` (nav).
+Key files: `keystatic.config.ts` (admin schema), `src/content.config.ts` (Astro schema, keep in sync), `src/pages/[...slug].astro` (routes), `src/lib/pages.ts` (main menu), `src/layouts/Layout.astro` (page shell).
 
 ## Editing on the live site (GitHub mode)
 
@@ -62,3 +61,8 @@ Images uploaded in Keystatic are stored in the repo under `public/images/<collec
 - **Blog categories** are their own collection. Editors manage them in Keystatic, and each gets a page at `/blog/category/<slug>/`.
 - **Tags** are free-form text on each post. Each tag gets a page at `/blog/tag/<tag>/`, and tags that differ only in capitalization or spacing are merged.
 - **Project types** and **team departments** are fixed lists in `src/lib/options.ts`. Edit that file to change them. Changing a value also means updating entries that use it.
+
+## Main menu and internal links
+
+- **Main menu:** edited in **Site settings → Main menu**. Each item links to a page, a section (Blog, Projects, Team) or a custom URL, with an optional label. Drag items to reorder them. New pages aren't added automatically. If the menu is empty, every page is listed.
+- **Internal links in text:** in any rich-text field, select some text and click **Internal link** in the toolbar. Then pick a page, blog post, project, category or section. The URL is worked out when the site is built (`src/components/InternalLink.astro`). If the linked content has been deleted, the text is shown without a link and the build log shows a warning. Renaming a slug does not update links that point to it, so check the build log after renaming.
