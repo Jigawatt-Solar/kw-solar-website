@@ -1,0 +1,229 @@
+# Pages CMS config (https://pagescms.org). Runs alongside Keystatic and edits the same files.
+# Mirrors keystatic.config.ts and src/content.config.ts; keep all three in sync.
+# Option lists below copy src/lib/options.ts.
+
+settings:
+  content:
+    merge: true # keep keys this file doesn't describe (e.g. the main menu in settings.json)
+  commit:
+    identity: user # commits show the editor's name instead of the app
+
+media:
+  - name: blog
+    label: Blog images
+    input: public/images/blog
+    output: /images/blog
+    categories: [image]
+    rename: safe
+  - name: projects
+    label: Project images
+    input: public/images/projects
+    output: /images/projects
+    categories: [image]
+    rename: safe
+  - name: team
+    label: Team photos
+    input: public/images/team
+    output: /images/team
+    categories: [image]
+    rename: safe
+
+content:
+  - name: pages
+    label: Pages
+    type: collection
+    path: src/content/pages
+    format: yaml-frontmatter
+    filename:
+      template: '{primary}.mdoc'
+      field: create # the filename is the URL; "home" is the homepage
+    exclude: [.gitkeep]
+    view:
+      fields: [title]
+      primary: title
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: description
+        label: Meta description
+        type: text
+      - name: body
+        label: Content
+        type: rich-text
+        options:
+          media: false
+          preserve:
+            - { start: '{%', end: '%}' } # keep Markdoc tags such as internal links
+
+  - name: blog
+    label: Blog
+    type: collection
+    path: src/content/blog
+    format: yaml-frontmatter
+    filename: '{primary}.mdoc'
+    exclude: [.gitkeep]
+    view:
+      fields: [title, publishedDate]
+      primary: title
+      default: { sort: publishedDate, order: desc }
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: publishedDate
+        label: Published date
+        type: date
+        required: true
+        options: { format: yyyy-MM-dd }
+      - name: author
+        label: Author
+        type: reference
+        options: { collection: team, value: '{name}', label: '{fields.name}' }
+      - name: categories
+        label: Categories
+        type: reference
+        options: { collection: categories, value: '{name}', label: '{fields.name}', multiple: true }
+      - name: tags
+        label: Tags
+        description: Free-form keywords, e.g. "batteries". Each tag gets its own page.
+        type: string
+        list: true
+      - name: excerpt
+        label: Excerpt
+        type: text
+      - name: coverImage
+        label: Cover image
+        type: image
+        options: { media: blog }
+      - name: body
+        label: Content
+        type: rich-text
+        options:
+          media: blog
+          preserve:
+            - { start: '{%', end: '%}' }
+
+  - name: categories
+    label: Blog categories
+    type: collection
+    path: src/content/categories
+    format: yaml
+    filename: '{primary}.yaml'
+    exclude: [.gitkeep]
+    view:
+      fields: [name]
+      primary: name
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: description
+        label: Description
+        type: text
+
+  - name: projects
+    label: Projects
+    type: collection
+    path: src/content/projects
+    format: yaml-frontmatter
+    filename: '{primary}.mdoc'
+    exclude: [.gitkeep]
+    view:
+      fields: [title, type, location, completedDate]
+      primary: title
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: type
+        label: Project type
+        type: select
+        default: residential
+        options:
+          values:
+            - { value: residential, label: Residential }
+            - { value: commercial, label: Commercial }
+            - { value: agricultural, label: Agricultural }
+      - name: location
+        label: Location
+        type: string
+      - name: systemSizeKw
+        label: System size (kW)
+        type: number
+      - name: completedDate
+        label: Completed date
+        type: date
+        default: ''
+        options: { format: yyyy-MM-dd }
+      - name: summary
+        label: Summary
+        type: text
+      - name: coverImage
+        label: Cover image
+        type: image
+        options: { media: projects }
+      - name: body
+        label: Content
+        type: rich-text
+        options:
+          media: projects
+          preserve:
+            - { start: '{%', end: '%}' }
+
+  - name: team
+    label: Team
+    type: collection
+    path: src/content/team
+    format: yaml
+    filename: '{primary}.yaml'
+    exclude: [.gitkeep]
+    view:
+      fields: [name, role, department, order]
+      primary: name
+    fields:
+      - name: name
+        label: Name
+        type: string
+        required: true
+      - name: role
+        label: Role
+        type: string
+      - name: department
+        label: Department
+        type: select
+        default: other
+        options:
+          values:
+            - { value: leadership, label: Leadership }
+            - { value: sales, label: Sales }
+            - { value: installation, label: Installation }
+            - { value: operations, label: Operations }
+            - { value: other, label: Other }
+      - name: photo
+        label: Photo
+        type: image
+        options: { media: team }
+      - name: bio
+        label: Bio
+        type: text
+      - name: order
+        label: Display order
+        description: Lower numbers appear first within their department.
+        type: number
+        default: 10
+
+  - name: settings
+    label: Site settings
+    type: file
+    path: src/content/settings.json
+    fields:
+      - name: siteTitle
+        label: Site title
+        type: string
+        required: true
+      # The main menu (navigation) is edited in Keystatic only; merge: true above keeps it intact.

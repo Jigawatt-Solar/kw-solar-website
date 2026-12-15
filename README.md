@@ -52,6 +52,21 @@ Without `PUBLIC_KEYSTATIC_GITHUB_REPO` set, Keystatic runs in local mode.
 
 `main` has a GitHub branch rule that requires pull requests for everyone, admins included (no approvals needed). If anyone tries to save on `main`, Keystatic asks them to create a branch first. Code changes go through pull requests too.
 
+## Pages CMS (temporary, email-invite editing)
+
+`.pages.yml` configures [Pages CMS](https://pagescms.org) to edit the same content files as Keystatic. Editors are invited by email and don't need GitHub accounts.
+
+**Setup (once):** sign in at app.pagescms.org with a GitHub account that has write access, install the Pages CMS GitHub App on this repo, and open the project.
+
+**Drafts:** `main` requires pull requests, so editors can't save there. Create a draft branch on GitHub (e.g. `content/pages-cms`), and have editors pick it from the branch menu in Pages CMS. Publish by opening a pull request from that branch and squash-merging it.
+
+**Invite editors:** in the project, go to **Collaborators → Invite collaborator** and enter their email addresses. Remove them there when the content push is done.
+
+**Limits:**
+- The main menu is edited in Keystatic only. Pages CMS shows just the site title in Site settings.
+- The **Internal link** button is Keystatic-only. Existing internal links appear as `{% internalLink ... %}` tags in the editor; leave them as they are. Use normal links for new ones.
+- Keep `.pages.yml` in sync with `keystatic.config.ts`, `src/content.config.ts` and `src/lib/options.ts`.
+
 ## Images
 
 Images uploaded in Keystatic are stored in the repo under `public/images/<collection>/`. Editors don't need to resize them. When a draft branch gets new images, the **Optimize images** GitHub Action (`.github/workflows/optimize-images.yml`) resizes them to at most 2000px on the longest edge, compresses them, and commits them back to the branch before publishing. Use **Squash and merge** when publishing so only the optimized versions end up in `main`'s history.
