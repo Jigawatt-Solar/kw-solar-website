@@ -1,0 +1,33 @@
+---
+import settings from '../content/settings.json';
+import { getNavPages, pageHref } from '../lib/pages';
+
+const navPages = await getNavPages();
+---
+
+<footer class="w-full border-t border-gray-200 bg-white px-4 py-12">
+  <div class="mx-auto max-w-6xl">
+    <div class="mb-8 grid gap-8 md:grid-cols-2">
+      <div>
+        <h2 class="mb-4 text-lg font-semibold text-gray-900">{settings.siteTitle}</h2>
+      </div>
+      <div>
+        <h2 class="mb-4 text-lg font-semibold text-gray-900">Links</h2>
+        <ul class="space-y-2">
+          {
+            navPages.map((page) => (
+              <li>
+                <a href={pageHref(page)} class="text-gray-600 transition-colors hover:text-gray-900">
+                  {page.data.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-gray-200 pt-8 text-center text-gray-600">
+      <p>&copy; {new Date().getFullYear()} {settings.siteTitle}. All rights reserved.</p>
+    </div>
+  </div>
+</footer>

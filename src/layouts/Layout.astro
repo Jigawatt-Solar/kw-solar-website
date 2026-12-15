@@ -1,6 +1,8 @@
 ---
+import '../styles/global.css';
 import settings from '../content/settings.json';
-import { getNavPages, pageHref } from '../lib/pages';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 
 interface Props {
   title: string;
@@ -8,41 +10,30 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
-const navPages = await getNavPages();
-const current = Astro.url.pathname;
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} | {settings.siteTitle}</title>
     {description && <meta name="description" content={description} />}
   </head>
-  <body>
-    <header>
-      <a href="/"><strong>{settings.siteTitle}</strong></a>
-      <nav>
-        <ul>
-          {
-            navPages.map((page) => {
-              const href = pageHref(page);
-              return (
-                <li>
-                  <a href={href} aria-current={current === href ? 'page' : undefined}>
-                    {page.data.title}
-                  </a>
-                </li>
-              );
-            })
-          }
-        </ul>
-      </nav>
-    </header>
-    <main>
-      <slot />
+  <body class="flex min-h-screen flex-col bg-gray-50">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-black focus:px-4 focus:py-2 focus:text-white"
+    >
+      Skip to main content
+    </a>
+    <Header />
+    <main id="main-content" class="flex-1">
+      <article class="prose prose-lg mx-auto max-w-4xl px-4 py-20">
+        <slot />
+      </article>
     </main>
+    <Footer />
   </body>
 </html>

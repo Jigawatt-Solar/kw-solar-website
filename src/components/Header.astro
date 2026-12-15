@@ -1,0 +1,93 @@
+---
+import settings from '../content/settings.json';
+import { getNavPages, pageHref } from '../lib/pages';
+
+const navPages = await getNavPages();
+const current = Astro.url.pathname;
+const links = navPages.map((page) => ({
+  href: pageHref(page),
+  label: page.data.title,
+  current: current === pageHref(page) ? ('page' as const) : undefined,
+}));
+---
+
+<header class="sticky top-0 z-50 w-full border-b border-gray-200 bg-white px-4 py-4">
+  <nav class="mx-auto flex max-w-6xl items-center justify-between" aria-label="Main navigation">
+    <a href="/" class="text-2xl font-bold text-gray-900 transition-colors hover:text-gray-700">
+      {settings.siteTitle}
+    </a>
+
+    <button
+      type="button"
+      id="mobile-menu-button"
+      class="rounded-lg p-2 text-gray-600 hover:text-gray-900 focus:ring-2 focus:ring-black focus:ring-offset-2 focus:outline-none md:hidden"
+      aria-label="Toggle menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path d="M4 6h16M4 12h16M4 18h16"></path>
+      </svg>
+    </button>
+
+    <ul class="hidden items-center gap-6 md:flex">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={link.current}
+              class="text-gray-600 transition-colors hover:text-gray-900 aria-[current=page]:font-semibold aria-[current=page]:text-gray-900"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <div id="mobile-menu" class="hidden border-t border-gray-200 bg-white md:hidden">
+    <ul class="flex flex-col py-4">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={link.current}
+              class="block px-4 py-3 text-gray-600 transition-colors hover:bg-gray-50 hover:text-gray-900 aria-[current=page]:font-semibold aria-[current=page]:text-gray-900"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</header>
+
+<script>
+  const button = document.getElementById('mobile-menu-button');
+  const menu = document.getElementById('mobile-menu');
+
+  if (button && menu) {
+    const setOpen = (open: boolean) => {
+      button.setAttribute('aria-expanded', String(open));
+      menu.classList.toggle('hidden', !open);
+    };
+
+    button.addEventListener('click', () => setOpen(menu.classList.contains('hidden')));
+
+    document.addEventListener('click', (e) => {
+      const target = e.target as Node;
+      if (!button.contains(target) && !menu.contains(target)) setOpen(false);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !menu.classList.contains('hidden')) {
+        setOpen(false);
+        button.focus();
+      }
+    });
+  }
+</script>

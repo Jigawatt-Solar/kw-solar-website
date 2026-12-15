@@ -5,6 +5,7 @@ import react from '@astrojs/react';
 import markdoc from '@astrojs/markdoc';
 import netlify from '@astrojs/netlify';
 import keystatic from '@keystatic/astro';
+import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 // Site pages are prerendered (static). Only the Keystatic admin UI (/keystatic)
@@ -12,4 +13,7 @@ import keystatic from '@keystatic/astro';
 export default defineConfig({
   integrations: [react(), markdoc(), keystatic()],
   adapter: netlify(),
+  vite: {
+    plugins: [tailwindcss()],
+  },
 });

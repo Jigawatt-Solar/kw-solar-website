@@ -1,0 +1,3 @@
+/* Base styling adapted from https://github.com/jonnysmillie/astro-base (MIT) */
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
