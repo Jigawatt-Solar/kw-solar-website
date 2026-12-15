@@ -2,11 +2,14 @@ import { config, fields, collection, singleton } from '@keystatic/core';
 
 // Local mode (default): edits are written straight to files on disk. Use while running `npm run dev`.
 // GitHub mode: set PUBLIC_KEYSTATIC_GITHUB_REPO="owner/repo" (e.g. in Netlify env vars).
-// Edits made at /keystatic are then committed to the repo, which triggers a Netlify rebuild.
+// Editors work on draft branches (content/*); merging a branch's pull request into main
+// publishes it. Only main triggers a Netlify deploy (see netlify.toml).
 const githubRepo = import.meta.env.PUBLIC_KEYSTATIC_GITHUB_REPO as `${string}/${string}` | undefined;
 
 export default config({
-  storage: githubRepo ? { kind: 'github', repo: githubRepo } : { kind: 'local' },
+  storage: githubRepo
+    ? { kind: 'github', repo: githubRepo, branchPrefix: 'content/' }
+    : { kind: 'local' },
 
   ui: {
     brand: { name: 'KW Solar' },

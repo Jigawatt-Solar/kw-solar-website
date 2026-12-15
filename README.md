@@ -43,3 +43,12 @@ On Netlify the filesystem is read-only, so production edits are committed to Git
 5. Install the GitHub App on the repo. Editors need a GitHub account with write access to the repo.
 
 Without `PUBLIC_KEYSTATIC_GITHUB_REPO` set, Keystatic runs in local mode.
+
+### Drafts and publishing
+
+`main` is the live site, and only `main` is deployed (see `ignore` in `netlify.toml`). Editors never save to `main` directly.
+
+1. **Draft:** in `/keystatic`, use the branch menu to create a branch (named `content/<name>`) and edit there. Saves are commits to that branch and don't trigger a deploy.
+2. **Publish:** from the branch menu choose **Create pull request**, then merge it on GitHub. The merge triggers one Netlify deploy.
+
+`main` has a GitHub branch rule that requires pull requests. If an editor tries to save on `main`, Keystatic asks them to create a branch first.
