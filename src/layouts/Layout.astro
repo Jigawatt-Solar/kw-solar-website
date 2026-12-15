@@ -1,0 +1,48 @@
+---
+import settings from '../content/settings.json';
+import { getNavPages, pageHref } from '../lib/pages';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description } = Astro.props;
+const navPages = await getNavPages();
+const current = Astro.url.pathname;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} | {settings.siteTitle}</title>
+    {description && <meta name="description" content={description} />}
+  </head>
+  <body>
+    <header>
+      <a href="/"><strong>{settings.siteTitle}</strong></a>
+      <nav>
+        <ul>
+          {
+            navPages.map((page) => {
+              const href = pageHref(page);
+              return (
+                <li>
+                  <a href={href} aria-current={current === href ? 'page' : undefined}>
+                    {page.data.title}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>

@@ -1,0 +1,21 @@
+---
+import { getEntry, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { HOME_SLUG } from '../lib/pages';
+
+const page = await getEntry('pages', HOME_SLUG);
+const { Content } = page ? await render(page) : { Content: null };
+---
+
+<Layout title={page?.data.title ?? 'Home'} description={page?.data.description}>
+  {
+    Content ? (
+      <Content />
+    ) : (
+      <p>
+        No homepage yet. Create a page with the slug <code>home</code> at{' '}
+        <a href="/keystatic">/keystatic</a>.
+      </p>
+    )
+  }
+</Layout>

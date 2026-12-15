@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { HOME_SLUG } from '../lib/pages';
+
+// One route per page in src/content/pages. The homepage is served by index.astro.
+export const getStaticPaths = (async () => {
+  const pages = await getCollection('pages', (p) => p.id !== HOME_SLUG);
+  return pages.map((page) => ({ params: { slug: page.id }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<Layout title={page.data.title} description={page.data.description}>
+  <h1>{page.data.title}</h1>
+  <Content />
+</Layout>
